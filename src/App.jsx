@@ -32,7 +32,12 @@ class App extends React.Component {
   }
 
   sortListItems(listItems) {
-    return listItems.sort((a, b) => b.score - a.score);
+    return listItems.sort((a, b) => {
+      if (b.score === a.score) {
+        return a.title.localeCompare(b.title);
+      }
+      return b.score - a.score;
+    });
   }
   
   addElement = (e) => {
@@ -55,26 +60,22 @@ class App extends React.Component {
   }
 
   handlePlus = (_event, index) => {
-    this.setState({
-      lastUpdated: null,
-    }, () => {
-      this.setState(prevState => {
-        const newListItems = prevState.listItems.map((item, idx) => {
-          if (idx === index) {
-            return { ...item, score: item.score + 1 };
-          } else {
-            return item;
-          }
-        });
-        this.sortListItems(newListItems);
-
-        window.localStorage.setItem(newListItems[index].title, JSON.stringify(newListItems[index]));
-
-        return {
-          listItems: newListItems,
-          lastUpdated: prevState.listItems[index].title,
-        };
+    this.setState(prevState => {
+      const newListItems = prevState.listItems.map((item, idx) => {
+        if (idx === index) {
+          return { ...item, score: item.score + 1 };
+        } else {
+          return item;
+        }
       });
+      window.localStorage.setItem(newListItems[index].title, JSON.stringify(newListItems[index]));
+
+      this.sortListItems(newListItems);
+
+      return {
+        listItems: newListItems,
+        lastUpdated: prevState.listItems[index].title,
+      };
     });
   }
 
@@ -87,9 +88,9 @@ class App extends React.Component {
           return item;
         }
       });
-      this.sortListItems(newListItems);
-
       window.localStorage.setItem(newListItems[index].title, JSON.stringify(newListItems[index]));
+
+      this.sortListItems(newListItems);
 
       return {
         listItems: newListItems,
@@ -195,7 +196,7 @@ class App extends React.Component {
 
     return (
       <div className="App">
-          <form className='searchBox'>
+          <form className='searchBox' onSubmit={(e) => e.preventDefault()}>
             <input type="text" name="searchBox" placeholder='filter' value={this.state.searchBox} onChange={this.handleSearchBoxChange}/>
             <button type="button" onClick={this.clearSearchBox}>❌</button>
           </form>
